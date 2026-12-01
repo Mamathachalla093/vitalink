@@ -275,8 +275,8 @@ with tabs[3]:
     gs = golden()
     presets = [q["question"] for q in gs[:6]] or ["What does error E-07 mean on the pulse oximeter?"]
     preset = st.pills("Try a question", presets, default=presets[0], key="rag_preset")
-    question = st.text_input("…or ask your own", value="", placeholder="e.g. patient keeps getting weak signal",
-                             label_visibility="collapsed") or preset or presets[0]
+    question = st.text_input("…or ask your own", placeholder="e.g. patient keeps getting weak signal",
+                             label_visibility="collapsed", key="rag_q") or preset or presets[0]
     o1, o2 = st.columns([2, 3])
     strategy = o1.segmented_control("Chunking", ["SECTION_AWARE", "FIXED_TOKEN"], default="SECTION_AWARE",
                                     format_func=lambda s: "Section-aware" if s == "SECTION_AWARE" else "Fixed window",

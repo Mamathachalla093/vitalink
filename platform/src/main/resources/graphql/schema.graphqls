@@ -1,0 +1,112 @@
+scalar DateTime
+scalar Date
+
+"""Remote-monitored patient enrolled in a care program."""
+type Patient {
+  id: ID!
+  mrn: String!
+  displayName: String!
+  birthDate: Date!
+  careProgram: CareProgram!
+  devices: [Device!]!
+  "Latest reading per vital sign (resolved in batch to avoid N+1)."
+  latestVitals: [Observation!]!
+  observations(vitalSign: VitalSign, since: DateTime, first: Int = 50): [Observation!]!
+  openAlerts: [Alert!]!
+  riskScore: Float!
+}
+
+type Device {
+  id: ID!
+  serialNumber: String!
+  type: DeviceType!
+  firmware: String
+  status: DeviceStatus!
+  lastSeenAt: DateTime
+}
+
+type Observation {
+  id: ID!
+  vitalSign: VitalSign!
+  loincCode: String!
+  value: Float!
+  unit: String!
+  effectiveAt: DateTime!
+}
+
+type Alert {
+  id: ID!
+  patientId: ID!
+  ruleCode: String!
+  severity: Severity!
+  status: AlertStatus!
+  message: String!
+  raisedAt: DateTime!
+  acknowledgedBy: String
+}
+
+type PatientConnection {
+  items: [Patient!]!
+  totalCount: Int!
+  page: Int!
+  size: Int!
+}
+
+type CopilotAnswer {
+  answer: String!
+  engine: String!
+  citations: [Citation!]!
+  latencyMs: Int!
+  redactionsApplied: Int!
+}
+
+type Citation {
+  source: String!
+  section: String
+  score: Float!
+  snippet: String!
+}
+
+enum CareProgram { HEART_FAILURE HYPERTENSION COPD DIABETES POST_SURGICAL }
+enum DeviceType { PULSE_OXIMETER BP_CUFF WEIGHT_SCALE ECG_PATCH GLUCOMETER }
+enum DeviceStatus { REGISTERED ACTIVE SUSPENDED RETIRED }
+enum VitalSign { SPO2 HEART_RATE SYSTOLIC_BP DIASTOLIC_BP BODY_WEIGHT GLUCOSE }
+enum Severity { INFO WARNING CRITICAL }
+enum AlertStatus { OPEN ACKNOWLEDGED RESOLVED }
+enum CopilotEngine { SPRING_AI LANGCHAIN4J }
+
+input RegisterPatientInput {
+  mrn: String!
+  givenName: String!
+  familyName: String!
+  birthDate: Date!
+  careProgram: CareProgram!
+}
+
+input RegisterDeviceInput {
+  serialNumber: String!
+  type: DeviceType!
+  firmware: String
+}
+
+type Query {
+  patients(page: Int = 0, size: Int = 20, careProgram: CareProgram): PatientConnection!
+  patient(id: ID!): Patient
+  openAlerts(severity: Severity): [Alert!]!
+  "Ask the clinical copilot. When patientId is given, the agent may call tools to read that patient's recent vitals."
+  askCopilot(question: String!, patientId: ID, engine: CopilotEngine = SPRING_AI): CopilotAnswer!
+}
+
+type Mutation {
+  registerPatient(input: RegisterPatientInput!): Patient!
+  registerDevice(input: RegisterDeviceInput!): Device!
+  assignDevice(deviceId: ID!, patientId: ID!): Device!
+  suspendDevice(deviceId: ID!, reason: String!): Device!
+  acknowledgeAlert(alertId: ID!): Alert!
+  resolveAlert(alertId: ID!, note: String): Alert!
+}
+
+type Subscription {
+  "Real-time alert stream for the care-team dashboard (graphql-ws over /graphql-ws)."
+  alertRaised(minSeverity: Severity = WARNING): Alert!
+}

@@ -1,0 +1,4 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: vitalink-platform }
+spec: { minAvailable: 2, selector: { matchLabels: { app: vitalink-platform } } }

@@ -1,0 +1,5 @@
+global: { scrape_interval: 15s }
+scrape_configs:
+  - job_name: vitalink-platform
+    metrics_path: /actuator/prometheus
+    static_configs: [{ targets: ["platform:8080"] }]

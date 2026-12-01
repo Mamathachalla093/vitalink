@@ -22,6 +22,7 @@ public class TopicRouter {
             case DomainEvent.PatientEnrolled p -> clinicalEvents;
             case DomainEvent.DeviceAssigned d -> clinicalEvents;
             case DomainEvent.DeviceSuspended d -> clinicalEvents;
+            case DomainEvent.DeviceConnectivityLost d -> clinicalEvents;
             case DomainEvent.ObservationRecorded o -> clinicalEvents;
         };
     }

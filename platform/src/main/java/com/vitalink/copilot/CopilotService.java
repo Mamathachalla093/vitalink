@@ -23,8 +23,11 @@ public class CopilotService {
     private final CopilotProperties props;
     private final MeterRegistry metrics;
     private final AuditRepository audit;
+    private final RateLimiter rateLimiter;
 
-    public CopilotService(List<CopilotEngine> engines, CopilotProperties props, MeterRegistry metrics, AuditRepository audit) {
+    public CopilotService(List<CopilotEngine> engines, CopilotProperties props, MeterRegistry metrics, AuditRepository audit,
+                          RateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
         this.engines = engines.stream().collect(Collectors.toMap(CopilotEngine::name, Function.identity()));
         this.props = props;
         this.metrics = metrics;
@@ -35,6 +38,9 @@ public class CopilotService {
         String engineKey = engineName == null ? props.engine() : engineName.toLowerCase().replace('_', '-');
         CopilotEngine engine = engines.get(engineKey);
         if (engine == null) throw new IllegalArgumentException("Unknown copilot engine " + engineName);
+
+        var principal = SecurityContextHolder.getContext().getAuthentication();
+        rateLimiter.acquire(TenantContext.current() + ":" + (principal == null ? "anonymous" : principal.getName()));
 
         var redacted = props.redactPhi() ? PhiRedactor.redact(question) : new PhiRedactor.Result(question, 0);
         Timer.Sample sample = Timer.start(metrics);

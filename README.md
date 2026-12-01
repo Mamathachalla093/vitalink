@@ -1,6 +1,9 @@
 # VitalLink — Connected Care Platform
 
-Repository: https://github.com/Mamathachalla093/vitalink
+[![CI](https://github.com/Mamathachalla093/vitalink/actions/workflows/ci.yml/badge.svg)](https://github.com/Mamathachalla093/vitalink/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-orange) ![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-6db33f) ![GraphQL](https://img.shields.io/badge/API-GraphQL-e10098) ![Kafka](https://img.shields.io/badge/Events-Kafka-231f20) ![RAG](https://img.shields.io/badge/AI-Spring%20AI%20%7C%20LangChain4j-14b8a6)
+
+**▶ Live interactive demo:** see [`showcase/`](showcase/) (Streamlit) · **Source:** https://github.com/Mamathachalla093/vitalink
 
 **A remote patient monitoring (RPM) SaaS for health systems.** Connected medical devices (pulse oximeters,
 blood pressure cuffs, scales) stream readings into the platform. A clinical rules engine, driven by events,
@@ -40,6 +43,9 @@ requirement to the code that meets it.
 | **Java 21** | Records, sealed interfaces with exhaustive pattern-matching `switch`, virtual threads (Tomcat, listeners, and a 10k-device simulator), `SequencedCollection`. |
 | **RAG** | Two pipelines (Spring AI and LangChain4j) over pgvector. Section-aware and fixed-window chunking. **Hybrid dense + lexical retrieval with Reciprocal Rank Fusion**, LLM listwise reranking, citations, tool calling, PHI redaction, and an evaluation harness (recall@5, MRR) used as a CI quality gate. |
 | **Healthcare** | LOINC-coded, FHIR-style observations. Checks for physiologically plausible readings. Multi-tenant isolation. HIPAA-style PHI access audit in MongoDB. Minimum-necessary PHI in notifications. Rule → test traceability in the style of IEC 62304. |
+| **Interoperability** | HL7 **FHIR R4** `Observation` search API (LOINC + UCUM) so EHRs (Epic, Oracle Health) can pull remote-monitoring data into the chart. |
+| **Reliability & safety** | Device **connectivity watchdog** (silent 48 h → event, once per outage). GraphQL **depth and complexity limits**. Per-user **LLM rate limiting** (token bucket). |
+| **Architecture as code** | **ArchUnit** tests enforce bounded-context boundaries, cycle-freedom, framework-free clinical logic, and minimum-necessary PHI in notifications. |
 | **Production** | Actuator probes, Prometheus metrics (time-to-acknowledge, alerts per rule, copilot latency), OpenTelemetry tracing, hardened K8s manifests (HPA, PDB, restricted PSS), GitLab CI with SAST, secret, dependency and container scanning. |
 
 ## Run it locally
@@ -66,6 +72,8 @@ device-simulator/    Kafka load generator on virtual threads
 web-angular/         Care-team console (Angular 20, signals, Apollo, graphql-ws)
 admin-react/         Knowledge Ops console (React 19, Vite)
 deploy/              docker-compose, Kubernetes (kustomize), Prometheus
+showcase/            Interactive Streamlit demo (live monitor, event flow, rule lab, RAG lab, role fit)
+loadtest/            k6 GraphQL load test
 docs/                company analysis, JD coverage, architecture, ADRs, SAFe artefacts, interview guide
 ```
 

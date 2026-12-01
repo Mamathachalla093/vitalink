@@ -18,7 +18,8 @@ Every requirement in both postings, mapped to where VitalLink demonstrates it.
 | SaaS product development | Multi-tenancy (JWT `tenant` claim → `TenantContext` → every query), propagated across threads with Micrometer context-propagation |
 | Healthcare / medical devices | LOINC/UCUM observations, plausibility filter, device lifecycle, clinical rules with tests that trace back to requirements, PHI audit, minimum-necessary notifications |
 | SAFe | `docs/safe/`: PI objectives, features and enablers with WSJF, ART and team topology, Definition of Done |
-| GitLab | `.gitlab-ci.yml`: build, test (Testcontainers on dind), SAST, secret, dependency and container scanning, image push, kustomize deploy, manual production release |
+| Healthcare interoperability | `fhir/FhirObservationController`: FHIR R4 searchset Bundle |
+| GitLab / GitHub | `.github/workflows/ci.yml` (backend with Testcontainers, Angular, React, showcase, Docker); `.gitlab-ci.yml`: build, test (Testcontainers on dind), SAST, secret, dependency and container scanning, image push, kustomize deploy, manual production release |
 
 ## BeaconFire: Java Full Stack Developer with AI Integration
 | Requirement | Where |
@@ -28,7 +29,7 @@ Every requirement in both postings, mapped to where VitalLink demonstrates it.
 | Kafka **and** RabbitMQ | Kafka for the event log; RabbitMQ topic exchange, pager and digest queues, DLX (`notification/RabbitConfig`) |
 | Angular 2+, React.js, HTML5, CSS, JS, TS | `web-angular/` (Angular 20, TS) and `admin-react/` (React 19, TS, Vite) |
 | Clean, maintainable, reusable code | Ports and adapters (`CopilotEngine` with two adapters), pure domain classes, small services |
-| Testing | JUnit 5 + AssertJ unit tests; Testcontainers end-to-end test (`TelemetryToAlertIT`); Angular component spec with `ApolloTestingController` |
+| Testing | ArchUnit architecture tests; JUnit 5 + AssertJ unit tests; Testcontainers end-to-end test (`TelemetryToAlertIT`); Angular component spec with `ApolloTestingController` |
 | Code reviews | `docs/safe/definition-of-done.md` review checklist; GitLab MR pipeline gates |
 | Agile Scrum, full lifecycle | `docs/safe/` (iterations inside PIs), ADRs in `docs/adr/` |
 | Technical documentation (apps, APIs, deployment) | README, `docs/architecture.md`, GraphQL schema descriptions, ADRs, runbook in the README |

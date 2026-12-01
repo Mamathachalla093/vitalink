@@ -37,6 +37,12 @@ public sealed interface DomainEvent {
         public String aggregateId() { return deviceId.toString(); }
     }
 
+    record DeviceConnectivityLost(String tenantId, UUID deviceId, UUID patientId, Instant lastSeenAt, Instant occurredAt)
+            implements DomainEvent {
+        public String aggregateType() { return "Device"; }
+        public String aggregateId() { return deviceId.toString(); }
+    }
+
     record ObservationRecorded(String tenantId, UUID observationId, UUID patientId, String vitalSign,
                                double value, String unit, Instant occurredAt) implements DomainEvent {
         public String aggregateType() { return "Observation"; }

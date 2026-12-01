@@ -21,6 +21,7 @@ public class Device {
     private DeviceStatus status;
     private UUID patientId;
     private Instant lastSeenAt;
+    private Instant connectivityLostAt;
     @Version
     private long version;
 
@@ -50,6 +51,14 @@ public class Device {
         if (status != DeviceStatus.ACTIVE || patientId == null)
             throw new DomainException("Device " + serialNumber + " is " + status + " and cannot report telemetry");
         if (lastSeenAt == null || at.isAfter(lastSeenAt)) lastSeenAt = at;
+        connectivityLostAt = null; // device is back online
+    }
+
+    /** @return true the first time the device is flagged silent (so the watchdog alerts once per outage). */
+    public boolean markConnectivityLost(Instant now) {
+        if (connectivityLostAt != null) return false;
+        connectivityLostAt = now;
+        return true;
     }
 
     private void moveTo(DeviceStatus target) {
@@ -66,4 +75,5 @@ public class Device {
     public DeviceStatus getStatus() { return status; }
     public UUID getPatientId() { return patientId; }
     public Instant getLastSeenAt() { return lastSeenAt; }
+    public Instant getConnectivityLostAt() { return connectivityLostAt; }
 }

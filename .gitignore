@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+.angular/
+.idea/
+*.iml
+.env
+.m2/
+__pycache__/
+*.pyc
+.pytest_cache/

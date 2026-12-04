@@ -1,0 +1,12 @@
+[
+  {"question": "What does error E-07 mean on the pulse oximeter?", "relevantSources": ["ifu-vl-ox200-pulse-oximeter"]},
+  {"question": "How much weight gain should trigger an alert for a heart failure patient?", "relevantSources": ["protocol-heart-failure-rpm-escalation"]},
+  {"question": "Which cuff size do I need for a 35 cm arm?", "relevantSources": ["ifu-vl-bp30-blood-pressure-cuff"]},
+  {"question": "SpO2 reading is 86%, what is the escalation?", "relevantSources": ["protocol-heart-failure-rpm-escalation"]},
+  {"question": "Patient keeps getting weak signal on the oximeter", "relevantSources": ["ifu-vl-ox200-pulse-oximeter"]},
+  {"question": "Can the nurse increase the diuretic dose?", "relevantSources": ["protocol-heart-failure-rpm-escalation"]},
+  {"question": "How do I take an accurate blood pressure reading at home?", "relevantSources": ["ifu-vl-bp30-blood-pressure-cuff"]},
+  {"question": "What should I do when a device is lost?", "relevantSources": ["sop-device-onboarding"]},
+  {"question": "Err 5 irregular heartbeat symbol", "relevantSources": ["ifu-vl-bp30-blood-pressure-cuff"]},
+  {"question": "How long are unsent oximeter readings buffered?", "relevantSources": ["ifu-vl-ox200-pulse-oximeter"]}
+]

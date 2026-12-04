@@ -49,6 +49,9 @@ requirement to the code that meets it.
 | **Production** | Actuator probes, Prometheus metrics (time-to-acknowledge, alerts per rule, copilot latency), OpenTelemetry tracing, hardened K8s manifests (HPA, PDB, restricted PSS), GitLab CI with SAST, secret, dependency and container scanning. |
 
 ## Run it locally
+
+**Quickest (Windows):** double-click `run-demo.bat` to start the interactive demo at http://localhost:8501.
+
 Prerequisites: Docker, JDK 21, Maven 3.9, Node 22.
 
 ```bash

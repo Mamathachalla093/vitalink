@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="VitalLink: connected care platform">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#0f3d4a"/></linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14b8a6" stop-opacity="0"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#5eead4" stop-opacity=".2"/></linearGradient>
+    <style>
+      .line{fill:none;stroke:url(#pulse);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1700;stroke-dashoffset:1700;animation:draw 3.4s ease-in-out infinite}
+      @keyframes draw{0%{stroke-dashoffset:1700}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-1700}}
+      .ring{fill:none;stroke:#2dd4bf;stroke-width:2;opacity:0;animation:ping 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+      .r2{animation-delay:.8s}.r3{animation-delay:1.6s}
+      @keyframes ping{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+      .t{font:800 84px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#fff;letter-spacing:1px}
+      .a{fill:#2dd4bf}
+      .s{font:500 25px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#cbd5e1}
+      .c{font:700 16px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#0b1220}
+      .coin{font:800 22px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#0b1220}
+      .float{animation:float 3s ease-in-out infinite}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    </style>
+  </defs>
+  <rect width="1200" height="360" rx="22" fill="url(#bg)"/>
+  <path class="line" d="M40 300 H330 l22 -48 l26 92 l30 -150 l28 106 H560 l18 -30 l18 30 H760 l22 -60 l24 90 l24 -30 H1160"/>
+  <text x="70" y="128" class="t">Vital<tspan class="a">Link</tspan></text>
+  <text x="74" y="172" class="s">Remote patient monitoring · real-time alerts · RAG copilot</text>
+  <text x="74" y="206" class="s">+ <tspan fill="#fbbf24" font-weight="700">Billing &amp; Engagement Radar</tspan>: protects clinic revenue every month</text>
+  <g transform="translate(74,228)">
+    <rect width="96" height="30" rx="15" fill="#2dd4bf"/><text x="48" y="21" class="c" text-anchor="middle">Java 21</text>
+    <rect x="106" width="132" height="30" rx="15" fill="#5eead4"/><text x="172" y="21" class="c" text-anchor="middle">Spring Boot 3.5</text>
+    <rect x="248" width="100" height="30" rx="15" fill="#99f6e4"/><text x="298" y="21" class="c" text-anchor="middle">GraphQL</text>
+    <rect x="358" width="84" height="30" rx="15" fill="#2dd4bf"/><text x="400" y="21" class="c" text-anchor="middle">Kafka</text>
+    <rect x="452" width="104" height="30" rx="15" fill="#5eead4"/><text x="504" y="21" class="c" text-anchor="middle">pgvector</text>
+    <rect x="566" width="120" height="30" rx="15" fill="#fbbf24"/><text x="626" y="21" class="c" text-anchor="middle">CPT 2026</text>
+  </g>
+  <g transform="translate(1010,140)">
+    <circle class="ring" r="70"/><circle class="ring r2" r="70"/><circle class="ring r3" r="70"/>
+    <g class="float"><circle r="46" fill="#fbbf24"/><circle r="38" fill="none" stroke="#0b1220" stroke-width="3" stroke-dasharray="6 5"/>
+    <text y="9" class="coin" text-anchor="middle">$ ↑</text></g>
+  </g>
+</svg>

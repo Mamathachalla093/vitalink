@@ -1,0 +1,13 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vitalink-platform
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"   # long-lived graphql-ws subscriptions
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [api.vitalink.example.com], secretName: vitalink-tls }]
+  rules:
+    - host: api.vitalink.example.com
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: vitalink-platform, port: { number: 80 } } } }] }

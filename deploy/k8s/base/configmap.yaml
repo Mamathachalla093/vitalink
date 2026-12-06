@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: vitalink-platform }
+data:
+  KAFKA_BOOTSTRAP: "vitalink-kafka-bootstrap.kafka:9092"   # e.g. Strimzi-managed cluster
+  RABBIT_HOST: "rabbitmq.messaging"
+  OLLAMA_URL: "http://ollama.ai:11434"
+  OTLP_ENDPOINT: "http://otel-collector.observability:4318/v1/traces"
+  OIDC_ISSUER: "https://keycloak.example.com/realms/vitalink"
+# DB_URL / DB_USER / DB_PASSWORD / MONGO_URI come from the Secret "vitalink-platform"
+# (managed by External Secrets Operator from Vault / AWS Secrets Manager — never committed).

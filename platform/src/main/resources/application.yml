@@ -1,0 +1,111 @@
+spring:
+  application:
+    name: vitalink-platform
+  threads:
+    virtual:
+      enabled: true            # Java 21 virtual threads for Tomcat, @Async, Kafka/Rabbit listeners
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/vitalink}
+    username: ${DB_USER:vitalink}
+    password: ${DB_PASSWORD:vitalink}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/vitalink_audit}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: vitalink-platform
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: 5672
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false   # failed messages go to the DLQ
+  graphql:
+    graphiql:
+      enabled: true
+    websocket:
+      path: /graphql-ws
+    schema:
+      printer:
+        enabled: true
+  ai:
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${CHAT_MODEL:llama3.1:8b}
+          temperature: 0.1
+      embedding:
+        options:
+          model: ${EMBED_MODEL:nomic-embed-text}
+    vectorstore:
+      pgvector:
+        initialize-schema: false      # owned by Flyway (V2) so we can add the tsvector column
+        dimensions: 768
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+
+vitalink:
+  security:
+    oidc-issuer: ${OIDC_ISSUER:}        # e.g. https://keycloak/realms/vitalink ; empty => dev HMAC tokens
+    dev-jwt-secret: ${DEV_JWT_SECRET:change-me-dev-only-secret-at-least-32-bytes!!}
+  kafka:
+    topics:
+      telemetry: device.telemetry.v1
+      clinical-events: clinical.events.v1
+      alerts: clinical.alerts.v1
+  outbox:
+    poll-interval-ms: 500
+  engagement:                           # monthly RPM rates used by the Billing & Engagement Radar
+    device-supply-16-days: 48           # CPT 99454 (approx. 2026 national average; set your locality rate)
+    device-supply-2-to-15: 48           # CPT 99445
+    management-20-min: 54               # CPT 99457
+    management-10-min: 26               # CPT 99470
+  copilot:
+    engine: ${COPILOT_ENGINE:spring-ai}   # spring-ai | langchain4j
+    top-k: 6
+    candidate-k: 20
+    similarity-threshold: 0.55
+    rerank: true
+    redact-phi: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+  metrics:
+    tags:
+      application: vitalink-platform
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"

@@ -1,0 +1,18 @@
+:root {
+  --bg: #f6f7f9; --panel: #fff; --ink: #1d2430; --muted: #5f6b7a; --line: #e3e7ed;
+  --accent: #0f6e6e; --warn: #b26a00; --crit: #b3261e; --ok: #2e7d32;
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, sans-serif; color: var(--ink); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.muted { color: var(--muted); }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.CRITICAL { background: #fde8e7; color: var(--crit); }
+.pill.WARNING { background: #fff3e0; color: var(--warn); }
+.pill.INFO { background: #e8f1fb; color: #1f5fa8; }
+button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--accent); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+a { color: var(--accent); }

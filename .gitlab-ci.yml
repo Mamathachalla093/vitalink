@@ -1,0 +1,94 @@
+# GitLab CI/CD — build, test, scan, package, deploy (SAFe: Continuous Delivery Pipeline)
+stages: [build, test, quality, package, deploy]
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI: "--batch-mode --errors --show-version"
+  IMAGE: "$CI_REGISTRY_IMAGE/platform"
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+cache:
+  key: { files: [pom.xml, platform/pom.xml] }
+  paths: [.m2/repository, web-angular/node_modules, admin-react/node_modules]
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+
+backend:build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  script: mvn $MAVEN_CLI -DskipTests package
+  artifacts: { paths: [platform/target/*.jar, device-simulator/target/*.jar], expire_in: 1 day }
+
+frontend:build:
+  stage: build
+  image: node:22
+  script:
+    - cd web-angular && npm ci && npm run build && cd ..
+    - cd admin-react && npm ci && npm run build
+  artifacts: { paths: [web-angular/dist, admin-react/dist], expire_in: 1 day }
+
+backend:unit-and-integration:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  services: [docker:27-dind]           # Testcontainers (Postgres+pgvector, Kafka)
+  variables: { TESTCONTAINERS_RYUK_DISABLED: "true" }
+  script: mvn $MAVEN_CLI verify
+  coverage: '/Total.*?([0-9]{1,3})%/'
+  artifacts:
+    when: always
+    reports: { junit: [platform/target/surefire-reports/TEST-*.xml, platform/target/failsafe-reports/TEST-*.xml] }
+
+frontend:test:
+  stage: test
+  image: node:22
+  before_script: [apt-get update -qq && apt-get install -y -qq chromium >/dev/null, export CHROME_BIN=/usr/bin/chromium]
+  script: cd web-angular && npm ci && npm test
+
+graphql:schema-check:
+  stage: quality
+  image: node:22
+  script:
+    - npx --yes @graphql-inspector/cli diff "git:origin/$CI_DEFAULT_BRANCH:platform/src/main/resources/graphql/schema.graphqls" platform/src/main/resources/graphql/schema.graphqls
+  rules: [{ if: $CI_PIPELINE_SOURCE == "merge_request_event" }]
+  allow_failure: false                 # breaking schema changes need an explicit deprecation cycle
+
+rag:quality-gate:
+  stage: quality
+  image: curlimages/curl
+  script:
+    - 'R=$(curl -sf -X POST -H "Authorization: Bearer $STAGING_TOKEN" $STAGING_URL/api/knowledge/evaluate)'
+    - echo "$R"
+    - echo "$R" | grep -Eq '"mode":"hybrid-rrf","recallAt5":(0\.[89]|1\.0)'   # hybrid recall@5 must stay >= 0.8
+  rules: [{ if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH }]
+
+package:image:
+  stage: package
+  image: docker:27
+  services: [docker:27-dind]
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f platform/Dockerfile -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest" .
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA" && docker push "$IMAGE:latest"
+  rules: [{ if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH }]
+
+.deploy: &deploy
+  stage: deploy
+  image: bitnami/kubectl:1.31
+  script:
+    - cd deploy/k8s/base && kubectl kustomize . | sed "s#:latest#:$CI_COMMIT_SHORT_SHA#" | kubectl apply -f -
+    - kubectl -n vitalink rollout status deploy/vitalink-platform --timeout=300s
+
+deploy:staging:
+  <<: *deploy
+  environment: { name: staging, url: https://staging.vitalink.example.com }
+  rules: [{ if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH }]
+
+deploy:production:
+  <<: *deploy
+  environment: { name: production, url: https://api.vitalink.example.com }
+  rules: [{ if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH, when: manual }]   # release on demand (SAFe)

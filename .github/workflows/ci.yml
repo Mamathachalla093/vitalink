@@ -28,7 +28,7 @@ jobs:
     defaults: { run: { working-directory: web-angular } }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - run: npm install --no-audit --no-fund --legacy-peer-deps
       - run: npx ng build --configuration production
@@ -39,7 +39,7 @@ jobs:
     defaults: { run: { working-directory: admin-react } }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - run: npm install --no-audit --no-fund
       - run: npm run build
